@@ -79,7 +79,7 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           # sidik jari kunci APK v1.1; ganti hanya jika sengaja ganti kunci
-          SIDIK_KUNCI: a7c7ec53bab813342339d22921afacaa732ff1dba9fb175f398a4658cc1fc3f6
+          SIDIK_KUNCI: 713bcc9d486c58b0499e0ca657f7d7d43be6cb72b2cb5c3b223149fb0ac0b99f
         run: |
           set -euo pipefail
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
