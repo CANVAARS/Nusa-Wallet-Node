@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#eef3fb;--card:#fff;--tx:#14213d;--mu:#6b7890;--bl:#1d5fd6}
+.dark{--bg:#0b1220;--card:#152036;--tx:#eaf0fb;--mu:#93a1bd;--bl:#3b82f6}
+*{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:var(--bg);color:var(--tx);padding:14px 14px 84px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,#1d5fd6,#0b3a91);color:#fff}.hero b{font-size:32px;display:block;margin:6px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}small{color:var(--mu)}.hero small{color:#cfe0ff}
+button{border:0;border-radius:12px;padding:13px;background:var(--bl);color:#fff;font-size:15px;width:100%;margin-top:8px}
+header button{width:auto;margin:0 0 0 6px;padding:7px 12px;font-size:13px}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--mu);background:var(--card);color:var(--tx);margin-top:8px;font-size:15px}
+progress{width:100%;height:8px}pre{white-space:pre-wrap;word-break:break-all;font-size:11px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:6px}
+nav button{background:none;color:var(--mu);margin:0}nav button.on{color:var(--bl);font-weight:bold}
+section{display:none}section.on{display:block}.tx{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #8883}
+.ad{word-break:break-all;font-family:monospace}
+#md{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:14px;z-index:5}.f{padding:8px 0;border-bottom:1px solid #8883;word-break:break-all}
+#dt div div{white-space:pre-wrap}
+</style>
+<header><h3 style="margin:0;display:flex;align-items:center;gap:8px"><img src="logo.png" width="34" height="34" alt="">Nusa Wallet <small id="hv"></small></h3><div><button id="lg"></button><button id="th">◐</button></div></header>
+<div class="card"><div id="st"></div><progress id="pg" max="1" value="0"></progress><small id="sb"></small></div>
+<section id="home" class="on">
+ <div class="card hero"><small data-t="total"></small><b id="bal">–</b><div class="row"><small id="cf"></small><small id="pd"></small></div><small id="rc"></small></div>
+ <div class="row"><button onclick="tab('send')" data-t="send"></button><button onclick="tab('recv')" data-t="recv"></button></div>
+ <div class="card" id="nw" style="margin-top:12px;display:none"><small data-t="nowallet"></small><button onclick="mk()" data-t="mk"></button></div>
+ <div class="card" style="margin-top:12px"><b data-t="hist"></b><div id="hs"></div></div>
+</section>
+<section id="send"><div class="card"><b data-t="send"></b><input id="to"><input id="am" type="number" inputmode="decimal">
+<select id="fs" onchange="$('fc').style.display=this.value=='c'?'block':'none'"><option value="1">1 sat/vB</option><option value="10" selected>10 sat/vB</option><option value="20">20 sat/vB</option><option value="c" data-t="custom"></option></select>
+<input id="fc" type="number" inputmode="decimal" placeholder="sat/vB" style="display:none">
+<label style="display:block;margin-top:10px"><input type="checkbox" id="sf" style="width:auto"> <span data-t="sub"></span></label>
+<button onclick="send()" data-t="send"></button><button onclick="send(true)" data-t="raw"></button>
+<div id="rw" style="display:none"><small data-t="rawinfo"></small><pre id="hx" class="ad"></pre><button onclick="N.copy($('hx').textContent)" data-t="cpraw"></button></div></div>
+<div class="card"><b data-t="coins"></b><div><small id="sm"></small></div><div class="row"><button onclick="coins()" data-t="load"></button><button onclick="all()" data-t="max"></button></div><div id="ut"></div></div></section>
+<section id="recv"><div class="card"><b data-t="recv"></b><p class="ad" id="ad">–</p><button onclick="copy()" data-t="copy"></button><button onclick="addr()" data-t="newad"></button></div></section>
+<section id="node"><div class="card">
+ <button onclick="N.start()" data-t="start"></button><button onclick="stop()" data-t="stop"></button><button onclick="N.backup()" data-t="backup"></button><button onclick="$('lo').textContent=N.log()" data-t="log"></button><button onclick="N.copy(N.log())" data-t="cplog"></button><button onclick="$('lo').textContent=N.usage()" data-t="use"></button><pre id="lo"></pre></div>
+<div class="card"><b data-t="imp"></b><input id="wif" type="password" autocomplete="off"><button onclick="impk()" data-t="impk"></button><button onclick="ensure().then(function(k){if(k)N.restore()})" data-t="impf"></button></div><div class="card"><small id="ver"></small><button onclick="N.update()" data-t="upd"></button></div></section>
+<div id="md"><div class="card"><b data-t="det"></b><div id="dt"></div><button onclick="N.copy(cur)" data-t="cptx"></button><button onclick="$('md').style.display='none'" data-t="close"></button></div></div>
+<nav><button id="n_home" class="on" onclick="tab('home')" data-t="home"></button><button id="n_send" onclick="tab('send')" data-t="send"></button><button id="n_recv" onclick="tab('recv')" data-t="recv"></button><button id="n_node" onclick="tab('node')">Node</button></nav>
+<script>
+var T={id:{upd:'Cek update',ver:'Versi aplikasi',use:'Cek pemakaian penyimpanan',raw:'Buat transaksi mentah (tanpa kirim)',cpraw:'Salin transaksi mentah',rawinfo:'Sudah ditandatangani, BELUM dikirim. Siarkan di tempat lain. Jangan pakai UTXO yang sama sebelum transaksi ini masuk blok.',det:'Detail transaksi',cptx:'Salin TXID',close:'Tutup',type:'Jenis',conf:'Konfirmasi',time:'Waktu',height:'Tinggi blok',amt:'Jumlah',ins:'Input',outs:'Output',custom:'Fee manual',sub:'Potong fee dari jumlah yang dikirim',coins:'Pilih UTXO (kosong = otomatis)',load:'Muat UTXO',max:'Kirim semua terpilih',picked:'Terpilih',low:'UTXO terpilih tidak cukup untuk jumlah dan fee.',fee:'Fee',got:'Diterima tujuan',badfee:'Fee harus 1 sampai 1000 sat/vB',imp:'Impor wallet',impk:'Impor private key',impf:'Impor dari file cadangan',wif:'Private key (WIF)',wait:'Mengimpor dan memindai blockchain, tunggu sampai muncul pesan selesai.',ok2:'Selesai.',home:'Beranda',total:'Total Saldo',send:'Kirim',recv:'Terima',hist:'Riwayat Transaksi',nowallet:'Belum ada wallet.',mk:'Buat wallet',copy:'Salin alamat',newad:'Alamat baru',start:'Mulai node',stop:'Hentikan node',backup:'Cadangkan wallet',log:'Lihat log',cplog:'Salin log',off:'Node belum aktif / sedang memuat',sync:'Sinkronisasi',ok:'Tersinkron',peer:'peer',block:'Blok',cf:'Terkonfirmasi',pd:'Menunggu',rc:'Total diterima',to:'Alamat tujuan',am:'Jumlah NUX',ask:'Kirim',none:'Belum ada transaksi',warn:'Node belum selesai sinkron.',saved:'Berisi private key. Tersimpan di: ',done:'Terkirim. TXID: '},
+en:{upd:'Check for update',ver:'App version',use:'Check storage usage',raw:'Create raw transaction (do not send)',cpraw:'Copy raw transaction',rawinfo:'Signed but NOT sent. Broadcast it elsewhere. Do not reuse these UTXOs until it is in a block.',det:'Transaction details',cptx:'Copy TXID',close:'Close',type:'Type',conf:'Confirmations',time:'Time',height:'Block height',amt:'Amount',ins:'Inputs',outs:'Outputs',custom:'Custom fee',sub:'Subtract fee from amount',coins:'Choose UTXOs (none = automatic)',load:'Load UTXOs',max:'Send all selected',picked:'Selected',low:'Selected UTXOs do not cover amount plus fee.',fee:'Fee',got:'Recipient gets',badfee:'Fee must be 1 to 1000 sat/vB',imp:'Import wallet',impk:'Import private key',impf:'Import from backup file',wif:'Private key (WIF)',wait:'Importing and rescanning, wait for the finished message.',ok2:'Done.',home:'Home',total:'Total Balance',send:'Send',recv:'Receive',hist:'Transaction History',nowallet:'No wallet yet.',mk:'Create wallet',copy:'Copy address',newad:'New address',start:'Start node',stop:'Stop node',backup:'Back up wallet',log:'View log',cplog:'Copy log',off:'Node off / still loading',sync:'Syncing',ok:'Synced',peer:'peers',block:'Block',cf:'Confirmed',pd:'Pending',rc:'Total received',to:'Destination address',am:'NUX amount',ask:'Send',none:'No transactions yet',warn:'Node is not fully synced.',saved:'Contains private keys. Saved to: ',done:'Sent. TXID: '}};
+var L=localStorage.lang||'id',n=0,q={},synced=false,busy=false;
+function $(i){return document.getElementById(i)}
+function cli(){var a=[].slice.call(arguments);return new Promise(function(r){q[++n]=r;N.cli(n,JSON.stringify(a))})}
+function cb(i,c,b){var s=decodeURIComponent(escape(atob(b)));if(i===0){alert(c===0?T[L].ok2:s);tick();return}q[i]({ok:c===0,s:s});delete q[i]}
+function ui(){var t=T[L];document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t[e.dataset.t]});$('to').placeholder=t.to;$('am').placeholder=t.am;$('wif').placeholder=t.wif;$('lg').textContent=L.toUpperCase();$('hv').textContent='v'+N.version();$('ver').textContent=t.ver+': '+N.version()}
+$('lg').onclick=function(){L=localStorage.lang=L=='id'?'en':'id';ui();tick()};
+$('th').onclick=function(){localStorage.dark=document.documentElement.classList.toggle('dark')?'1':''};
+if(localStorage.dark)document.documentElement.classList.add('dark');
+function tab(x){['home','send','recv','node'].forEach(function(k){$(k).className=k==x?'on':'';$('n_'+k).className=k==x?'on':''});if(x=='send')coins()}
+function nux(v){return Number(v).toFixed(8)+' NUX'}
+async function tick(){if(busy)return;busy=true;var t=T[L];try{
+ var r=await cli('getblockchaininfo');
+ if(!r.ok){synced=false;$('st').textContent=t.off;$('sb').textContent=r.s.slice(0,200);return}
+ var c=JSON.parse(r.s),net=await cli('getconnectioncount');synced=c.headers>0&&c.blocks>=c.headers-1&&!c.initialblockdownload;
+ $('st').textContent=(synced?t.ok:t.sync)+' · '+net.s+' '+t.peer;$('pg').value=c.headers?c.blocks/c.headers:0;$('sb').textContent=t.block+' '+c.blocks+' / '+c.headers;
+ var b=await cli('getbalances');$('nw').style.display=!b.ok&&/-18|-32601/.test(b.s)?'block':'none';if(!b.ok)return;
+ var m=JSON.parse(b.s).mine;$('bal').textContent=nux(m.trusted+m.untrusted_pending);$('cf').textContent=t.cf+': '+m.trusted;$('pd').textContent=t.pd+': '+m.untrusted_pending;
+ var g=await cli('listreceivedbyaddress','0');if(g.ok)$('rc').textContent=t.rc+': '+nux(JSON.parse(g.s).reduce(function(s,x){return s+x.amount},0));
+ var h=await cli('listtransactions','*','20');if(h.ok){var l=JSON.parse(h.s).reverse();$('hs').textContent=l.length?'':t.none;l.forEach(function(x){var d=document.createElement('div');d.className='tx';d.onclick=function(){detail(x.txid)};[x.category+' · '+x.confirmations+'✓ ›',nux(x.amount)].forEach(function(v){var s=document.createElement('span');s.textContent=v;d.appendChild(s)});$('hs').appendChild(d)})}
+}finally{busy=false}}
+async function mk(){var r=await cli('-named','createwallet','wallet_name=utama','load_on_startup=true');if(!r.ok){r=await cli('loadwallet','utama');if(!r.ok)return alert(r.s)}$('nw').style.display='none';await addr();tick()}
+async function addr(){var r=await cli('getnewaddress');if(!r.ok){if(/-18|-32601/.test(r.s)){if(confirm(T[L].nowallet+' '+T[L].mk+'?'))await mk();return}return alert(r.s)}$('ad').textContent=localStorage.ad=r.s}
+function copy(){if(localStorage.ad)N.copy(localStorage.ad)}
+var sending=false,sel={};
+function sum(){return Object.keys(sel).reduce(function(s,k){return s+sel[k].amount},0)}
+function info(){$('sm').textContent=T[L].picked+': '+Object.keys(sel).length+' · '+nux(sum())}
+async function coins(){var r=await cli('listunspent','0');if(!r.ok)return alert(r.s);var old=sel;sel={};$('ut').textContent='';
+ JSON.parse(r.s).sort(function(a,b){return b.amount-a.amount}).forEach(function(u){var k=u.txid+':'+u.vout,d=document.createElement('label'),c=document.createElement('input'),x=document.createElement('span');
+  d.className='tx';c.type='checkbox';c.style.width='auto';if(old[k]){sel[k]=u;c.checked=true}
+  c.onchange=function(){if(c.checked)sel[k]=u;else delete sel[k];info()};
+  x.className='ad';x.style.flex='1';x.style.marginLeft='8px';x.textContent=nux(u.amount)+' · '+u.confirmations+'✓ · '+u.address;d.appendChild(c);d.appendChild(x);$('ut').appendChild(d)});info()}
+function all(){if(!Object.keys(sel).length)return;$('am').value=sum().toFixed(8);$('sf').checked=true}
+async function send(rawOnly){var a=$('to').value.trim(),v=Number($('am').value),t=T[L];if(sending||!a||!(v>0))return;
+ var f=Number($('fs').value=='c'?$('fc').value:$('fs').value);if(!(f>=1&&f<=1000))return alert(t.badfee);
+ sending=true;$('rw').style.display='none';try{
+ var keys=Object.keys(sel),ins=keys.map(function(k){return{txid:sel[k].txid,vout:sel[k].vout}}),out={};out[a]=v.toFixed(8);
+ var r=await cli('createrawtransaction',JSON.stringify(ins),JSON.stringify(out));if(!r.ok)return alert(r.s);
+ var o={feeRate:(f/100000).toFixed(8)};if($('sf').checked)o.subtractFeeFromOutputs=[0];
+ r=await cli('fundrawtransaction',r.s,JSON.stringify(o));if(!r.ok)return alert(r.s);var fund=JSON.parse(r.s);
+ r=await cli('decoderawtransaction',fund.hex);if(!r.ok)return alert(r.s);var tx=JSON.parse(r.s);
+ if(keys.length&&tx.vin.some(function(i){return !sel[i.txid+':'+i.vout]}))return alert(t.low);
+ var got=tx.vout.filter(function(x,i){return i!==fund.changepos})[0].value;
+ if(!confirm((synced?'':t.warn+'\n')+(rawOnly?t.raw:t.ask)+' → '+a+'\n'+t.got+': '+nux(got)+'\n'+t.fee+': '+nux(fund.fee)+' ('+f+' sat/vB)\nUTXO: '+tx.vin.length))return;
+ r=await cli('signrawtransactionwithwallet',fund.hex);if(!r.ok)return alert(r.s);var sg=JSON.parse(r.s);if(!sg.complete)return alert(r.s);
+ if(rawOnly){$('hx').textContent=sg.hex;$('rw').style.display='block';return}
+ r=await cli('sendrawtransaction',sg.hex);alert(r.ok?t.done+r.s:r.s);
+ if(r.ok){$('to').value=$('am').value='';sel={};await coins()}
+ }finally{sending=false}}
+var cur='';
+function row(k,v){var d=document.createElement('div'),s=document.createElement('small'),x=document.createElement('div');d.className='f';s.textContent=k;x.textContent=v;d.appendChild(s);d.appendChild(x);$('dt').appendChild(d)}
+async function detail(id){var t=T[L],r=await cli('gettransaction',id);if(!r.ok)return alert(r.s);var g=JSON.parse(r.s);cur=id;$('dt').textContent='';
+ row('TXID',id);row(t.conf,g.confirmations);row(t.time,new Date(g.time*1000).toLocaleString());
+ if(g.blockhash){var h=await cli('getblockheader',g.blockhash);if(h.ok)row(t.height,JSON.parse(h.s).height);row(t.block,g.blockhash)}
+ (g.details||[]).forEach(function(x){row(t.type+': '+x.category,nux(x.amount)+'\n'+(x.address||''))});
+ if(g.fee!==undefined)row(t.fee,nux(Math.abs(g.fee)));
+ var d=await cli('decoderawtransaction',g.hex);if(d.ok){var j=JSON.parse(d.s);
+  row(t.ins+' ('+j.vin.length+')',j.vin.map(function(i){return i.coinbase?'coinbase':i.txid+':'+i.vout}).join('\n'));
+  j.vout.forEach(function(o){var k=o.scriptPubKey,a=k.address||(k.addresses||[])[0]||k.type;row(t.outs+' #'+o.n,nux(o.value)+'\n'+a)})}
+ $('md').style.display='block';$('md').scrollTop=0}
+async function ensure(){var r=await cli('getwalletinfo');if(r.ok)return true;
+ r=await cli('loadwallet','utama');if(!r.ok)r=await cli('-named','createwallet','wallet_name=utama','load_on_startup=true');if(!r.ok)alert(r.s);return r.ok}
+async function impk(){if(!await ensure())return;var k=$('wif').value.trim();if(!k)return;$('wif').value='';alert(T[L].wait);var r=await cli('-rpcclienttimeout=0','importprivkey',k);alert(r.ok?T[L].ok2:r.s);tick()}
+async function stop(){await cli('stop');N.stopped()}
+ui();if(localStorage.ad)$('ad').textContent=localStorage.ad;tick();setInterval(tick,5000);
+</script>
