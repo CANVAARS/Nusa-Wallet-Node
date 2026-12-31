@@ -18,7 +18,7 @@ section{display:none}section.on{display:block}.tx{display:flex;justify-content:s
 #md{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:14px;z-index:5}.f{padding:8px 0;border-bottom:1px solid #8883;word-break:break-all}
 #dt div div{white-space:pre-wrap}
 </style>
-<header><h3 style="margin:0;display:flex;align-items:center;gap:8px"><img src="logo.png" width="34" height="34" alt="">Nusa Wallet <small id="hv"></small></h3><div><button id="lg"></button><button id="th">◐</button></div></header>
+<header><h3 style="margin:0;display:flex;align-items:center;gap:8px"><img src="logo.png" width="34" height="34" alt="">Nusa Wallet</h3><div><button id="lg"></button><button id="th">◐</button></div></header>
 <div class="card"><div id="st"></div><progress id="pg" max="1" value="0"></progress><small id="sb"></small></div>
 <section id="home" class="on">
  <div class="card hero"><small data-t="total"></small><b id="bal">–</b><div class="row"><small id="cf"></small><small id="pd"></small></div><small id="rc"></small></div>
@@ -46,7 +46,7 @@ var L=localStorage.lang||'id',n=0,q={},synced=false,busy=false;
 function $(i){return document.getElementById(i)}
 function cli(){var a=[].slice.call(arguments);return new Promise(function(r){q[++n]=r;N.cli(n,JSON.stringify(a))})}
 function cb(i,c,b){var s=decodeURIComponent(escape(atob(b)));if(i===0){alert(c===0?T[L].ok2:s);tick();return}q[i]({ok:c===0,s:s});delete q[i]}
-function ui(){var t=T[L];document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t[e.dataset.t]});$('to').placeholder=t.to;$('am').placeholder=t.am;$('wif').placeholder=t.wif;$('lg').textContent=L.toUpperCase();$('hv').textContent='v'+N.version();$('ver').textContent=t.ver+': '+N.version()}
+function ui(){var t=T[L];document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t[e.dataset.t]});$('to').placeholder=t.to;$('am').placeholder=t.am;$('wif').placeholder=t.wif;$('lg').textContent=L.toUpperCase();$('ver').textContent=t.ver+': '+N.version()}
 $('lg').onclick=function(){L=localStorage.lang=L=='id'?'en':'id';ui();tick()};
 $('th').onclick=function(){localStorage.dark=document.documentElement.classList.toggle('dark')?'1':''};
 if(localStorage.dark)document.documentElement.classList.add('dark');
